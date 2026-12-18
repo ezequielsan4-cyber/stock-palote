@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Stock Palote</title>
+<meta name="theme-color" content="#000000">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-title" content="Stock Palote">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<style>
+  html, body { margin: 0; height: 100%; background: #000; color: #fff; font-family: Arial, Helvetica, sans-serif; }
+  iframe { position: fixed; inset: 0; width: 100%; height: 100%; border: 0; background: #000; }
+  .aviso { padding: 24px; text-align: center; line-height: 1.5; }
+  .aviso img { width: 120px; border-radius: 24px; margin-bottom: 16px; }
+</style>
+</head>
+<body>
+<script>
+  // CAMBIAR: pegá acá el link de la app web de Apps Script (Implementar > Administrar implementaciones), el que termina en /exec
+  var APP_URL = 'https://script.google.com/macros/s/AKfycbx3kLiY5dnwlD37qmWh56JU7_jz6aTVyNJ-lo5rU3cJahaffS_-IlTaHJfdN2jYJGZS/exec';
+
+  if (!/^https:\/\/script\.google\.com\/.+\/exec$/.test(APP_URL)) {
+    document.body.innerHTML = '<div class="aviso"><img src="icon-192.png" alt=""><br>' +
+      'Falta configurar el link de la app.<br>Editá <b>index.html</b> y pegá el link que termina en <b>/exec</b>.</div>';
+  } else {
+    var f = document.createElement('iframe');
+    f.src = APP_URL;
+    f.title = 'Stock Palote';
+    f.allow = 'camera; microphone; clipboard-write';
+    document.body.appendChild(f);
+  }
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
+</script>
+</body>
+</html>
