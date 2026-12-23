@@ -1,5 +1,5 @@
 // Service worker mínimo: lo pide Chrome para ofrecer "Instalar app". Guarda la portada y los íconos.
-var CACHE = 'stock-palote-v1';
+var CACHE = 'stock-palote-v2';
 var ARCHIVOS = ['./', 'index.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'icon-maskable-512.png', 'apple-touch-icon.png'];
 
 self.addEventListener('install', function (e) {
@@ -14,12 +14,14 @@ self.addEventListener('activate', function (e) {
   self.clients.claim();
 });
 
-// Primero la red (para que siempre esté actualizada); si no hay internet, lo guardado
+// Abre al instante con lo guardado y se actualiza por detrás; si no hay nada guardado, va a la red
 self.addEventListener('fetch', function (e) {
   if (e.request.method !== 'GET' || new URL(e.request.url).origin !== location.origin) return;
-  e.respondWith(fetch(e.request).then(function (r) {
+  var red = fetch(e.request).then(function (r) {
+    if (!r.ok) return r;
     var copia = r.clone();
-    caches.open(CACHE).then(function (c) { c.put(e.request, copia); });
-    return r;
-  }).catch(function () { return caches.match(e.request); }));
+    return caches.open(CACHE).then(function (c) { return c.put(e.request, copia); }).then(function () { return r; });
+  });
+  e.waitUntil(red.catch(function () {}));
+  e.respondWith(caches.match(e.request).then(function (g) { return g || red; }));
 });
